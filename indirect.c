@@ -467,12 +467,11 @@ void inode_attach_resize(struct ext4_inode *inode,
 		}
 	}
 
-	u32 last_block = EXT4_NDIR_BLOCKS + aux_info.blocks_per_ind +
-			aux_info.blocks_per_ind * (info.bg_desc_reserve_blocks - 1) +
-			superblocks - 2;
+	/* Match ext2fs_create_resize_inode: cover the full double-indirect range. */
+	u64 apb = aux_info.blocks_per_ind;
 
 	blocks = ((u64)block_len + 1) * info.block_size / 512;
-	size = (u64)last_block * info.block_size;
+	size = (EXT4_NDIR_BLOCKS + apb + apb * apb) * info.block_size;
 
 	inode->i_block[EXT4_DIND_BLOCK] = dind_block;
 	inode->i_flags = 0;
